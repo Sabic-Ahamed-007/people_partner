@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Business Network Platform</title>
+
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    /* =========================================
+       CSS VARIABLES & RESET (Enhanced)
+    ========================================= */
+    :root {
+      /* Palette: Modern Indigo & Violet */
+      --primary: #4f46e5;       /* Indigo 600 */
+      --primary-hover: #4338ca; /* Indigo 700 */
+      --secondary: #94a3b8;
+      --accent: #8b5cf6;        /* Violet 500 */
+      
+      /* Gradients */
+      --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%);
+      --bg-gradient: linear-gradient(to bottom right, #f8fafc, #e0e7ff);
+      
+      /* Surfaces & Text */
+      --bg-body: #f1f5f9;
+      --white: #ffffff;
+      --text-dark: #1e293b;
+      --text-light: #64748b;
+      
+      /* UI Elements */
+      --success: #10b981;
+      --danger: #ef4444;
+      --radius: 16px; /* Softer, larger radius */
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --shadow-float: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-dark);
+      overflow-x: hidden;
+      /* Subtle background pattern */
+      background-image: radial-gradient(#e0e7ff 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* =========================================
+       UTILITIES & ANIMATIONS
+    ========================================= */
+    .hidden { display: none !important; }
+    .visible { display: flex !important; animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    button { cursor: pointer; border: none; outline: none; transition: var(--transition); }
+    
+    /* Glassmorphism utility */
+    .glass {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    /* Toast Notification */
+    #toast-container {
+      position: fixed; top: 20px; right: 20px; z-index: 9999;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .toast {
+      background: var(--white); padding: 16px 24px; border-radius: var(--radius);
+      box-shadow: var(--shadow-float); border-left: 5px solid var(--primary);
+      display: flex; align-items: center; gap: 12px; min-width: 320px;
+      animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.success { border-left-color: var(--success); }
+    @keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* =========================================
+       LAYOUT STRUCTURE
+    ========================================= */
+    .page {
+      width: 100%; min-height: 100vh;
+      flex-direction: column; align-items: center; justify-content: center;
+      position: absolute; top: 0; left: 0;
+      background-color: transparent; /* Let body bg show through */
+    }
+
+    .container {
+      width: 92%; max-width: 1200px; margin: 0 auto;
+    }
+
+    /* Decorative Background Blobs */
+    .bg-blob {
+      position: absolute; border-radius: 50%; filter: blur(80px); z-index: -1; opacity: 0.6;
+    }
+    .blob-1 { top: -10%; left: -10%; width: 500px; height: 500px; background: #c7d2fe; }
+    .blob-2 { bottom: -10%; right: -10%; width: 400px; height: 400px; background: #ddd6fe; }
+
+    /* =========================================
+       PAGE 1: LANDING
+    ========================================= */
+    .hero-container {
+      text-align: center; position: relative; z-index: 10; padding: 2rem;
+    }
+    .hero-title {
+      font-size: 3.5rem; font-weight: 800; color: var(--text-dark); margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-subtitle { font-size: 1.3rem; color: var(--text-light); margin-bottom: 2.5rem; font-weight: 400; }
+    
+    .enter-button {
+      background: var(--primary-gradient); color: var(--white); padding: 16px 48px;
+      font-size: 1.1rem; border-radius: 50px; font-weight: 600; box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
+      display: inline-flex; align-items: center; gap: 10px; letter-spacing: 0.5px;
+    }
+    .enter-button:hover { transform: translateY(-3px); box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.5); }
+
+    /* Floating Cards */
+    .floating-card {
+      position: absolute; background: var(--white); border-radius: 20px;
+      box-shadow: var(--shadow-lg); opacity: 0.8; animation: float 7s ease-in-out infinite;
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+    .card-1 { top: 15%; left: 10%; width: 120px; height: 120px; animation-delay: 0s; background: #e0e7ff; }
+    .card-2 { bottom: 20%; right: 10%; width: 160px; height: 160px; animation-delay: 2s; background: #f3e8ff; }
+    .card-3 { top: 25%; right: 15%; width: 90px; height: 90px; animation-delay: 4s; background: #fae8ff; }
+    @keyframes float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-25px) rotate(2deg); } }
+
+    /* =========================================
+       PAGE 2: LOGIN
+    ========================================= */
+    .login-wrapper {
+      background: var(--white); width: 100%; max-width: 420px;
+      padding: 3rem; border-radius: 24px; box-shadow: var(--shadow-float);
+      text-align: center; border: 1px solid rgba(255,255,255,0.5);
+    }
+    .login-header h2 { margin-bottom: 0.5rem; color: var(--text-dark); font-size: 1.8rem; }
+    .login-header p { color: var(--text-light); margin-bottom: 2.5rem; font-size: 0.95rem; }
+    
+    .form-group { margin-bottom: 1.5rem; text-align: left; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-dark); letter-spacing: 0.5px; }
+    .form-input {
+      width: 100%; padding: 14px 16px; border: 2px solid #e2e8f0;
+      border-radius: 12px; font-size: 1rem; transition: var(--transition); background: #f8fafc;
+    }
+    .form-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1); }
+    
+    .btn-login {
+      width: 100%; background: var(--primary-gradient); color: var(--white);
+      padding: 14px; border-radius: 12px; font-weight: 600; margin-bottom: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3); font-size: 1rem;
+    }
+    .btn-login:hover { transform: translateY(-1px); box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4); }
+    
+    .back-link { color: var(--text-light); font-size: 0.9rem; transition: var(--transition); font-weight: 500; cursor: pointer; }
+    .back-link:hover { color: var(--primary); text-decoration: underline; }
+
+    /* =========================================
+       PAGE 3: ROLE SELECTION
+    ========================================= */
+    #page-role-select .container { text-align: center; padding: 2rem 0; }
+    .page-title { font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--text-dark); font-weight: 800; letter-spacing: -0.02em; }
+    .page-subtitle { color: var(--text-light); margin-bottom: 3.5rem; font-size: 1.1rem; }
+
+    .role-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem; width: 100%;
+    }
+    .role-card {
+      background: var(--white); padding: 2.5rem 2rem; border-radius: 24px;
+      box-shadow: var(--shadow-md); transition: var(--transition); border: 1px solid transparent;
+      display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden;
+    }
+    .role-card::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+      background: var(--primary-gradient); transform: scaleX(0); transition: transform 0.3s ease; transform-origin: left;
+    }
+    .role-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-float); }
+    .role-card:hover::before { transform: scaleX(1); }
+    
+    .role-icon {
+      width: 70px; height: 70px; background: #eff6ff; color: var(--primary);
+      border-radius: 20px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin-bottom: 1.5rem; transition: var(--transition);
+    }
+    .role-card:hover .role-icon { background: var(--primary); color: var(--white); }
+    
+    .role-card h3 { margin-bottom: 1rem; font-size: 1.3rem; color: var(--text-dark); }
+    .role-card p { color: var(--text-light); font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem; flex-grow: 1; }
+    
+    .role-btn {
+      background: transparent; color: var(--primary); border: 2px solid #e0e7ff;
+      padding: 10px 32px; border-radius: 12px; font-weight: 600; width: 100%;
+      transition: var(--transition);
+    }
+    .role-btn:hover { background: var(--primary); border-color: var(--primary); color: var(--white); }
+
+    /* =========================================
+       PAGE 4: DASHBOARD
+    ========================================= */
+    #page-main-menu { align-items: flex-start; padding-top: 0; justify-content: flex-start; }
+    
+    .dashboard-header {
+      background: rgba(255, 255, 255, 0.85); width: 100%; padding: 1rem 0; border-bottom: 1px solid rgba(0,0,0,0.05);
+      position: sticky; top: 0; z-index: 50; backdrop-filter: blur(16px);
+    }
+    .dashboard-header .container { display: flex; justify-content: space-between; align-items: center; }
+    .user-info { display: flex; align-items: center; gap: 16px; }
+    .user-avatar {
+      width: 48px; height: 48px; background: linear-gradient(135deg, #e0e7ff, #f3e8ff);
+      border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      color: var(--primary); font-size: 1.4rem; border: 1px solid rgba(255,255,255,0.5);
+    }
+    .user-details h2 { font-size: 1.2rem; font-weight: 700; margin: 0; color: var(--text-dark); }
+    .user-details p { font-size: 0.85rem; color: var(--text-light); margin: 0; }
+    .user-highlight { color: var(--primary); text-transform: capitalize; font-weight: 600; }
+
+    .create-btn {
+      background: var(--primary-gradient); color: var(--white); padding: 12px 24px;
+      border-radius: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+    .create-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(79, 70, 229, 0.4); }
+
+    .dashboard-nav {
+      display: flex; gap: 0.5rem; margin: 2rem 0; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 0;
+      overflow-x: auto;
+    }
+    .nav-btn {
+      background: transparent; color: var(--text-light); font-weight: 600;
+      padding: 12px 20px; border-radius: 12px 12px 0 0; white-space: nowrap;
+      display: flex; align-items: center; gap: 8px; position: relative;
+      transition: var(--transition);
+    }
+    .nav-btn::after {
+      content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 3px;
+      background: var(--primary-gradient); transform: scaleX(0); transition: transform 0.3s ease;
+    }
+    .nav-btn.active { color: var(--primary); background: rgba(79, 70, 229, 0.05); }
+    .nav-btn.active::after { transform: scaleX(1); }
+    .nav-btn:hover:not(.active) { color: var(--text-dark); background: rgba(0,0,0,0.02); }
+
+    /* Content Feed */
+    .content-area { min-height: 400px; padding-bottom: 3rem; }
+    .welcome-message {
+      text-align: center; padding: 5rem 0; color: var(--text-light);
+      display: flex; flex-direction: column; align-items: center; gap: 1rem;
+    }
+    .welcome-message i { font-size: 4rem; color: #cbd5e1; margin-bottom: 1rem; }
+
+    /* Post Card */
+    .post-card {
+      background: var(--white); border-radius: 20px; padding: 2rem;
+      margin-bottom: 1.5rem; box-shadow: var(--shadow-md); border: 1px solid rgba(255,255,255,0.6);
+      animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transition: var(--transition);
+    }
+    .post-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .post-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; }
+    .post-author { display: flex; gap: 14px; align-items: center; }
+    .author-img { width: 48px; height: 48px; border-radius: 14px; object-fit: cover; border: 2px solid #fff; box-shadow: var(--shadow-sm); }
+    .author-meta h4 { font-size: 1rem; margin-bottom: 4px; color: var(--text-dark); }
+    .author-meta span { font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+    
+    .role-badge {
+      font-size: 0.7rem; padding: 4px 10px; border-radius: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .badge-owner { background: #e0e7ff; color: #4338ca; }
+    .badge-franchise { background: #dcfce7; color: #15803d; }
+    .badge-employee { background: #ffedd5; color: #c2410c; }
+
+    .post-body h3 { font-size: 1.25rem; margin-bottom: 0.8rem; color: var(--text-dark); font-weight: 700; line-height: 1.4; }
+    .post-body p { font-size: 1rem; color: var(--text-light); line-height: 1.7; margin-bottom: 1.5rem; }
+    
+    .post-actions { border-top: 1px solid #f1f5f9; padding-top: 1.5rem; display: flex; justify-content: flex-end; }
+    .connect-btn {
+      background: #fff; border: 2px solid #e2e8f0; color: var(--text-dark);
+      padding: 10px 20px; border-radius: 10px; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;
+      font-weight: 600; transition: var(--transition);
+    }
+    .connect-btn:hover { border-color: var(--primary); color: var(--primary); background: #f5f3ff; }
+
+    /* =========================================
+       MODALS
+    ========================================= */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); z-index: 100; 
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-content {
+      background: var(--white); width: 90%; max-width: 520px; padding: 2.5rem;
+      border-radius: 24px; box-shadow: var(--shadow-float);
+      animation: scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes scaleUp { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+    .modal-header h3 { font-size: 1.5rem; color: var(--text-dark); }
+    .modal-close { background: #f1f5f9; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-light); transition: var(--transition); }
+    .modal-close:hover { background: #e2e8f0; color: var(--text-dark); }
+    
+    .btn-submit {
+      background: var(--primary-gradient); color: var(--white); width: 100%; padding: 14px;
+      border-radius: 12px; font-weight: 600; margin-top: 1.5rem; font-size: 1rem;
+      box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3);
+    }
+    .btn-submit:hover { transform: translateY(-1px); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero-title { font-size: 2.5rem; }
+      .dashboard-header .container { flex-direction: column; align-items: flex-start; gap: 1rem; padding-bottom: 1rem; }
+      .create-btn { width: 100%; justify-content: center; }
+      .floating-card { display: none; } /* Hide decorative elements on mobile for performance/cleanliness */
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Decorative Background Elements -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- =========================================
+       PAGE 1 – Landing / Enter
+  ========================================== -->
+  <section id="page-enter" class="page visible">
+    <div class="hero-container">
+      <div class="hero-content">
+        <h1 class="hero-title">Business Network<br>Platform</h1>
+        <p class="hero-subtitle">Connect. Collaborate. Grow.</p>
+        <button id="btn-enter" class="enter-button">
+          <i class="fas fa-rocket"></i> Get Started
+        </button>
+      </div>
+      <!-- Decorative floating cards -->
+      <div class="floating-card card-1"></div>
+      <div class="floating-card card-2"></div>
+      <div class="floating-card card-3"></div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       PAGE 2 – Login
+  ========================================= -->
+  <section id="page-login" class="page hidden">
+    <div class="login-wrapper">
+      <div class="login-header">
+        <h2>Welcome Back</h2>
+        <p>Please sign in to continue to your network</p>
+      </div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" class="form-input" placeholder="name@company.com" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-login">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+      </form>
+      <span class="back-link" id="btn-back-to-landing">Back to Home</span>
+    </div>
+  </section>
+
+  <!-- =========================================
+       PAGE 3 – Role Selection
+  ========================================= -->
+  <section id="page-role-select" class="page hidden">
+    <div class="container">
+      <h2 class="page-title">Choose Your Role</h2>
+      <p class="page-subtitle">Select the role that best describes your position</p>
+
+      <div class="role-cards">
+        <!-- OWNER -->
+        <div class="role-card" data-role="owner">
+          <div class="role-icon"><i class="fas fa-crown"></i></div>
+          <h3>Business Owner</h3>
+          <p>Manage franchise opportunities and expand your business network</p>
+          <button class="role-btn" data-role="owner">Select Owner</button>
+        </div>
+
+        <!-- FRANCHISE -->
+        <div class="role-card" data-role="franchise">
+          <div class="role-icon"><i class="fas fa-handshake"></i></div>
+          <h3>Franchise Partner</h3>
+          <p>Explore franchise opportunities and connect with business owners</p>
+          <button class="role-btn" data-role="franchise">Select Franchise</button>
+        </div>
+
+        <!-- EMPLOYEE -->
+        <div class="role-card" data-role="employee">
+          <div class="role-icon"><i class="fas fa-user-tie"></i></div>
+          <h3>Employee</h3>
+          <p>Find employment opportunities and connect with franchise owners</p>
+          <button class="role-btn" data-role="employee">Select Employee</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       PAGE 4 – Main Dashboard
+  ========================================= -->
+  <section id="page-main-menu" class="page hidden">
+    <!-- Sticky header -->
+    <div class="dashboard-header">
+      <div class="container">
+        <div class="user-info">
+          <div class="user-avatar"><i class="fas fa-user"></i></div>
+          <div class="user-details">
+            <h2>Welcome, <span id="selected-role-display" class="user-highlight">User</span></h2>
+            <p>Manage your connections</p>
+          </div>
+        </div>
+        <button id="create-main-btn" class="create-btn">
+          <i class="fas fa-plus"></i> Create Post
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+      <!-- Navigation tabs -->
+      <div class="dashboard-nav">
+        <button class="nav-btn active" data-filter="all">
+          <i class="fas fa-globe"></i> <span>All Posts</span>
+        </button>
+        <button class="nav-btn" data-filter="owner">
+          <i class="fas fa-crown"></i> <span>Owners</span>
+        </button>
+        <button class="nav-btn" data-filter="franchise">
+          <i class="fas fa-handshake"></i> <span>Franchise</span>
+        </button>
+        <button class="nav-btn" data-filter="employee">
+          <i class="fas fa-user-tie"></i> <span>Employees</span>
+        </button>
+      </div>
+
+      <!-- Dynamic content area -->
+      <div id="action-area" class="content-area">
+        <!-- JS will inject posts here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       GLOBAL MODALS
+  ========================================= -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title">Create Post</h3>
+        <button id="modal-close" class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="modal-body">
+        <!-- Form injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       JAVASCRIPT LOGIC
+  ========================================= -->
+  <script>
+    // --- STATE MANAGEMENT ---
+    const state = {
+      userRole: null,
+      posts: [
+        {
+          id: 1,
+          author: "Alice Johnson",
+          role: "owner",
+          avatar: "https://picsum.photos/seed/alice/48/48.jpg",
+          title: "Seeking Franchise Partners for NYC Expansion",
+          desc: "We are looking for ambitious partners to help us expand our coffee chain into the New York market. Low investment, high returns.",
+          timestamp: "2 hours ago"
+        },
+        {
+          id: 2,
+          author: "Mark Davis",
+          role: "franchise",
+          avatar: "https://picsum.photos/seed/mark/48/48.jpg",
+          title: "Experienced Franchisee Available",
+          desc: "I have 5 years of experience managing retail franchises. Looking for new opportunities in the tech or food sector.",
+          timestamp: "5 hours ago"
+        },
+        {
+          id: 3,
+          author: "Sarah Lee",
+          role: "employee",
+          avatar: "https://picsum.photos/seed/sarah/48/48.jpg",
+          title: "Store Manager seeking opportunities",
+          desc: "Dedicated manager with a track record of increasing sales by 20%. Ready to join a growing team.",
+          timestamp: "1 day ago"
+        }
+      ]
+    };
+
+    // --- DOM ELEMENTS ---
+    const pages = {
+      enter: document.getElementById('page-enter'),
+      login: document.getElementById('page-login'),
+      roleSelect: document.getElementById('page-role-select'),
+      mainMenu: document.getElementById('page-main-menu')
+    };
+    
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalBody = document.getElementById('modal-body');
+    const actionArea = document.getElementById('action-area');
+
+    // --- NAVIGATION FUNCTIONS ---
+    function showPage(pageId) {
+      // Hide all pages
+      Object.values(pages).forEach(page => {
+        page.classList.remove('visible');
+        page.classList.add('hidden');
+      });
+      // Show target page
+      const target = pages[pageId];
+      target.classList.remove('hidden');
+      target.classList.add('visible');
+    }
+
+    // --- TOAST NOTIFICATIONS ---
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      
+      const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+      
+      toast.innerHTML = `
+        <i class="fas ${icon}"></i>
+        <span>${message}</span>
+      `;
+      
+      container.appendChild(toast);
+      
+      // Remove after 3 seconds
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // --- EVENT LISTENERS: FLOW ---
+
+    // 1. Landing -> Login
+    document.getElementById('btn-enter').addEventListener('click', () => {
+      showPage('login');
+    });
+
+    // 2. Login -> Back
+    document.getElementById('btn-back-to-landing').addEventListener('click', () => {
+      showPage('enter');
+    });
+
+    // 3. Login Form Submit
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      // Basic validation
+      if(email && password) {
+        showToast('Login Successful!', 'success');
+        showPage('roleSelect');
+      } else {
+        showToast('Please fill in all fields.', 'error');
+      }
+    });
+
+    // 4. Role Selection -> Dashboard
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const role = e.target.getAttribute('data-role');
+        state.userRole = role;
+        
+        // Update Dashboard Header
+        const roleDisplay = document.getElementById('selected-role-display');
+        roleDisplay.textContent = role; // Sets text like "owner"
+        
+        showToast(`Welcome, ${role.charAt(0).toUpperCase() + role.slice(1)}!`);
+        showPage('mainMenu');
+        renderPosts('all'); // Load initial feed
+      });
+    });
+
+    // --- DASHBOARD LOGIC ---
+
+    // Tab Filtering
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        // Remove active class from all
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        // Add to clicked
+        const target = e.currentTarget; // Use currentTarget to get the button, not the icon
+        target.classList.add('active');
+        
+        const filter = target.getAttribute('data-filter');
+        renderPosts(filter);
+      });
+    });
+
+    // Render Posts
+    function renderPosts(filter) {
+      actionArea.innerHTML = '';
+      
+      const filteredPosts = filter === 'all' 
+        ? state.posts 
+        : state.posts.filter(post => post.role === filter);
+
+      if (filteredPosts.length === 0) {
+        actionArea.innerHTML = `
+          <div class="welcome-message">
+            <i class="fas fa-inbox"></i>
+            <p>No posts found in this category.</p>
+          </div>`;
+        return;
+      }
+
+      filteredPosts.forEach(post => {
+        const card = document.createElement('div');
+        card.className = 'post-card';
+        card.innerHTML = `
+          <div class="post-header">
+            <div class="post-author">
+              <img src="${post.avatar}" alt="${post.author}" class="author-img">
+              <div class="author-meta">
+                <h4>${post.author}</h4>
+                <span class="role-badge badge-${post.role}">${post.role}</span>
+                <span> • ${post.timestamp}</span>
+              </div>
+            </div>
+          </div>
+          <div class="post-body">
+            <h3>${post.title}</h3>
+            <p>${post.desc}</p>
+          </div>
+          <div class="post-actions">
+            <button class="connect-btn" onclick="handleConnect(this)">
+              <i class="fas fa-user-plus"></i> Connect
+            </button>
+          </div>
+        `;
+        actionArea.appendChild(card);
+      });
+    }
+
+    // --- MODAL LOGIC ---
+
+    // Open Create Post Modal
+    document.getElementById('create-main-btn').addEventListener('click', () => {
+      const modalTitle = document.getElementById('modal-title');
+      modalTitle.textContent = `Create Post as ${state.userRole.charAt(0).toUpperCase() + state.userRole.slice(1)}`;
+      
+      modalBody.innerHTML = `
+        <form id="create-post-form">
+          <div class="form-group">
+            <label>Post Title</label>
+            <input type="text" class="form-input" id="post-title" placeholder="e.g. Looking for partners..." required>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea class="form-input" id="post-desc" rows="4" placeholder="Describe your opportunity..." required></textarea>
+          </div>
+          <button type="submit" class="btn-submit">Publish Post</button>
+        </form>
+      `;
+      modalOverlay.classList.remove('hidden');
+    });
+
+    // Close Modal
+    document.getElementById('modal-close').addEventListener('click', () => {
+      modalOverlay.classList.add('hidden');
+    });
+    
+    // Close on outside click
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) {
+        modalOverlay.classList.add('hidden');
+      }
+    });
+
+    // Handle Post Submit
+    // We use event delegation on the modal body because form is dynamically injected
+    modalBody.addEventListener('submit', (e) => {
+      if (e.target.id === 'create-post-form') {
+        e.preventDefault();
+        const title = document.getElementById('post-title').value;
+        const desc = document.getElementById('post-desc').value;
+
+        const newPost = {
+          id: Date.now(),
+          author: "You", // Simplified for demo
+          role: state.userRole,
+          avatar: "https://picsum.photos/seed/me/48/48.jpg",
+          title: title,
+          desc: desc,
+          timestamp: "Just now"
+        };
+
+        // Add to start of array
+        state.posts.unshift(newPost);
+        
+        showToast('Post published successfully!');
+        modalOverlay.classList.add('hidden');
+        
+        // Refresh feed
+        const activeFilter = document.querySelector('.nav-btn.active').getAttribute('data-filter');
+        renderPosts(activeFilter);
+      }
+    });
+
+    // Global function for Connect buttons
+    window.handleConnect = function(btn) {
+      if(btn.innerHTML.includes('Pending')) return;
+      
+      const originalText = btn.innerHTML;
+      btn.innerHTML = `<i class="fas fa-clock"></i> Pending`;
+      btn.style.borderColor = 'var(--primary)';
+      btn.style.color = 'var(--primary)';
+      btn.style.background = '#f5f3ff';
+      showToast('Connection request sent!');
+    };
+
+  </script>
+</body>
+</html>

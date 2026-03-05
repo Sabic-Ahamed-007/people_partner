@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>People Partner - Franchise Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel=icon href="2.jpg">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a1628;
+            --bg-gradient-start: #1e3a8a;
+            --bg-gradient-end: #0ea5e9;
+            --owner-color: #f59e0b;
+            --franchise-color: #10b981;
+            --employee-color: #8b5cf6;
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --card-border: rgba(255, 255, 255, 0.12);
+            --text-primary: #e6e8eb;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #0f172a 50%, #0c1929 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        /* Animated Wave Background */
+        .wave-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, rgba(14, 165, 233, 0.15) 0%, transparent 70%);
+            animation: waveFloat 15s ease-in-out infinite;
+        }
+
+        .wave:nth-child(1) {
+            top: -50%;
+            left: -50%;
+            animation-delay: 0s;
+        }
+
+        .wave:nth-child(2) {
+            top: -30%;
+            left: -70%;
+            animation-delay: -5s;
+            background: radial-gradient(ellipse at center, rgba(30, 58, 138, 0.2) 0%, transparent 60%);
+        }
+
+        .wave:nth-child(3) {
+            top: -60%;
+            left: -30%;
+            animation-delay: -10s;
+            background: radial-gradient(ellipse at center, rgba(6, 182, 212, 0.1) 0%, transparent 50%);
+        }
+
+        @keyframes waveFloat {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            25% {
+                transform: translate(2%, 2%) rotate(1deg);
+            }
+
+            50% {
+                transform: translate(0, 4%) rotate(0deg);
+            }
+
+            75% {
+                transform: translate(-2%, 2%) rotate(-1deg);
+            }
+        }
+
+        /* Grid Pattern Overlay */
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Button Styles */
+        .btn {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-owner {
+            background: linear-gradient(135deg, var(--owner-color), #d97706);
+            color: #1a1a1a;
+        }
+
+        .btn-franchise {
+            background: linear-gradient(135deg, var(--franchise-color), #059669);
+            color: #fff;
+        }
+
+        .btn-employee {
+            background: linear-gradient(135deg, var(--employee-color), #7c3aed);
+            color: #fff;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+        }
+
+        .btn-ghost:hover {
+            background: var(--card-bg);
+        }
+
+        /* Input Styles */
+        .input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: var(--text-primary);
+            font-size: 15px;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Role Color Accents */
+        .role-owner {
+            --role-color: var(--owner-color);
+        }
+
+        .role-franchise {
+            --role-color: var(--franchise-color);
+        }
+
+        .role-employee {
+            --role-color: var(--employee-color);
+        }
+
+        .role-badge {
+            background: var(--role-color);
+            color: #1a1a1a;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .role-owner .role-badge {
+            color: #1a1a1a;
+        }
+
+        .role-franchise .role-badge,
+        .role-employee .role-badge {
+            color: #fff;
+        }
+
+        /* Message Bubble */
+        .message-bubble  {
+            background: var(--card-bg);
+            border-left: 3px solid var(--role-color);
+            border-radius: 0 12px 12px 0;
+            padding: 16px;
+            margin-bottom: 12px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Notification Dot */
+        .notification-dot {
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.2);
+                opacity: 0.8;
+            }
+        }
+
+        /* Page Transitions */
+        .page {
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Stagger Animation */
+        .stagger-item {
+            opacity: 0;
+            animation: staggerIn 0.5s ease forwards;
+        }
+
+        @keyframes staggerIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Stat Card Glow */
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(255, 255, 255, 0.05) 100%);
+            pointer-events: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--card-border);
+            border-radius: 3px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--card-border);
+            border-top-color: var(--role-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e293b;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 16px 24px;
+            z-index: 200;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 640px) {
+            .card {
+                border-radius: 12px;
+            }
+
+            .btn {
+                padding: 10px 18px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="wave-container">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+    <div class="grid-overlay"></div>
+
+    <!-- App Container -->
+    <div class="app-container" id="app"></div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ============================================
+        // STATE MANAGEMENT
+        // ============================================
+        const APP_STATE = {
+            currentUser: null,
+            currentPage: 'landing',
+            messages: [],
+            users: [],
+            notifications: []
+        };
+
+        // Initialize mock data
+        function initializeMockData() {
+            // Check for existing data
+            const storedUsers = localStorage.getItem('pp_users');
+            const storedMessages = localStorage.getItem('pp_messages');
+
+            if (storedUsers) {
+                APP_STATE.users = JSON.parse(storedUsers);
+            } else {
+                // Create mock users
+                APP_STATE.users = [
+                    { id: 'owner-1', name: 'Sarah Mitchell', email: 'owner@peoplepartner.com', password: 'owner123', role: 'owner', avatar: 'SM' },
+                    { id: 'franchise-1', name: 'James Wilson', email: 'franchise@peoplepartner.com', password: 'franchise123', role: 'franchise', avatar: 'JW', parentOwner: 'owner-1' },
+                    { id: 'franchise-2', name: 'Maria Garcia', email: 'franchise2@peoplepartner.com', password: 'franchise123', role: 'franchise', avatar: 'MG', parentOwner: 'owner-1' },
+                    { id: 'employee-1', name: 'Alex Johnson', email: 'employee@peoplepartner.com', password: 'employee123', role: 'employee', avatar: 'AJ', parentFranchise: 'franchise-1' },
+                    { id: 'employee-2', name: 'Chris Lee', email: 'employee2@peoplepartner.com', password: 'employee123', role: 'employee', avatar: 'CL', parentFranchise: 'franchise-1' },
+                    { id: 'employee-3', name: 'Taylor Brown', email: 'employee3@peoplepartner.com', password: 'employee123', role: 'employee', avatar: 'TB', parentFranchise: 'franchise-2' }
+                ];
+                localStorage.setItem('pp_users', JSON.stringify(APP_STATE.users));
+            }
+
+            if (storedMessages) {
+                APP_STATE.messages = JSON.parse(storedMessages);
+            } else {
+                // Create mock messages
+                APP_STATE.messages = [
+                    { id: 'msg-1', from: 'owner-1', to: 'franchise-1', content: 'Welcome to People Partner! Please review the Q4 targets.', timestamp: Date.now() - 3600000, read: true },
+                    { id: 'msg-2', from: 'franchise-1', to: 'owner-1', content: 'Thank you! I have reviewed the targets and have some questions.', timestamp: Date.now() - 3000000, read: true },
+                    { id: 'msg-3', from: 'franchise-1', to: 'employee-1', content: 'Team meeting scheduled for tomorrow at 10 AM.', timestamp: Date.now() - 1800000, read: false },
+                    { id: 'msg-4', from: 'owner-1', to: 'all-franchise', content: 'Important: Annual compliance training due by end of month.', timestamp: Date.now() - 900000, read: false }
+                ];
+                localStorage.setItem('pp_messages', JSON.stringify(APP_STATE.messages));
+            }
+        }
+
+        // ============================================
+        // MOCK API
+        // ============================================
+        const API = {
+            // Simulate network delay
+            delay: (ms) => new Promise(resolve => setTimeout(resolve, ms)),
+
+            // Login
+            login: async function (email, password) {
+                await this.delay(800);
+                const user = APP_STATE.users.find(u => u.email === email && u.password === password);
+                if (user) {
+                    return { success: true, user: { ...user, password: undefined } };
+                }
+                return { success: false, error: 'Invalid credentials' };
+            },
+
+            // Get messages for current user
+            getMessages: async function (userId, role) {
+                await this.delay(300);
+                let messages = [];
+                if (role === 'owner') {
+                    messages = APP_STATE.messages.filter(m => m.from === userId || m.to === userId || m.to === 'all-franchise');
+                } else if (role === 'franchise') {
+                    messages = APP_STATE.messages.filter(m =>
+                        m.from === userId ||
+                        m.to === userId ||
+                        m.to === 'all-franchise' ||
+                        (m.from !== 'owner-1' && m.to === userId)
+                    );
+                } else {
+                    messages = APP_STATE.messages.filter(m => m.from === userId || m.to === userId);
+                }
+                return messages.sort((a, b) => b.timestamp - a.timestamp);
+            },
+
+            // Send message
+            sendMessage: async function (from, to, content) {
+                await this.delay(400);
+                const message = {
+                    id: 'msg-' + Date.now(),
+                    from,
+                    to,
+                    content,
+                    timestamp: Date.now(),
+                    read: false
+                };
+                APP_STATE.messages.push(message);
+                localStorage.setItem('pp_messages', JSON.stringify(APP_STATE.messages));
+
+                // Simulate real-time notification
+                setTimeout(() => {
+                    showToast('Message sent successfully!', 'success');
+                }, 100);
+
+                return { success: true, message };
+            },
+
+            // Get users by role
+            getUsersByRole: async function (role) {
+                await this.delay(200);
+                return APP_STATE.users.filter(u => u.role === role);
+            },
+
+            // Get team members
+            getTeamMembers: async function (userId, role) {
+                await this.delay(200);
+                if (role === 'owner') {
+                    return APP_STATE.users.filter(u => u.role === 'franchise');
+                } else if (role === 'franchise') {
+                    return APP_STATE.users.filter(u => u.parentFranchise === userId);
+                }
+                return [];
+            },
+
+            // Get stats
+            getStats: async function (userId, role) {
+                await this.delay(300);
+                const userMessages = APP_STATE.messages.filter(m => m.from === userId || m.to === userId);
+                const unread = userMessages.filter(m => m.to === userId && !m.read).length;
+
+                return {
+                    totalMessages: userMessages.length,
+                    unreadMessages: unread,
+                    avgResponseTime: Math.floor(Math.random() * 24) + 1,
+                    teamSize: role === 'owner' ? APP_STATE.users.filter(u => u.role === 'franchise').length :
+                        role === 'franchise' ? APP_STATE.users.filter(u => u.parentFranchise === userId).length : 0
+                };
+            },
+
+            // Mark message as read
+            markAsRead: async function (messageId) {
+                await this.delay(100);
+                const msg = APP_STATE.messages.find(m => m.id === messageId);
+                if (msg) {
+                    msg.read = true;
+                    localStorage.setItem('pp_messages', JSON.stringify(APP_STATE.messages));
+                }
+                return { success: true };
+            }
+        };
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function formatTime(timestamp) {
+            const diff = Date.now() - timestamp;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+
+            if (minutes < 1) return 'Just now';
+            if (minutes < 60) return `${minutes}m ago`;
+            if (hours < 24) return `${hours}h ago`;
+            return `${days}d ago`;
+        }
+
+        function getUserById(id) {
+            return APP_STATE.users.find(u => u.id === id);
+        }
+
+        function getRoleClass(role) {
+            return `role-${role}`;
+        }
+
+        function getRoleColor(role) {
+            const colors = {
+                owner: '#f59e0b',
+                franchise: '#10b981',
+                employee: '#8b5cf6'
+            };
+            return colors[role] || '#ffffff';
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <div class="w-2 h-2 rounded-full" style="background: ${type === 'success' ? '#10b981' : '#f59e0b'}"></div>
+                    <span>${message}</span>
+                </div>
+            `;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function showModal(content) {
+            const modal = document.getElementById('modal');
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = content;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        // ============================================
+        // RENDER FUNCTIONS
+        // ============================================
+        function render() {
+            const app = document.getElementById('app');
+
+            if (!APP_STATE.currentUser) {
+                switch (APP_STATE.currentPage) {
+                    case 'landing':
+                        app.innerHTML = renderLanding();
+                        break;
+                    case 'login':
+                        app.innerHTML = renderLogin();
+                        break;
+                    default:
+                        app.innerHTML = renderLanding();
+                }
+            } else {
+                app.innerHTML = renderDashboard();
+            }
+
+            attachEventListeners();
+        }
+
+        // ============================================
+        // LANDING PAGE
+        // ============================================
+        function renderLanding() {
+            return `
+                <div class="page min-h-screen">
+                    <!-- Navigation -->
+                    <nav class="p-6 md:p-6 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                          <div class="w-10 h-10 rounded-xl object-cover  flex items-center justify-center">
+
+                      <img src="2.jpg" class="object-cover rounded-lg"> 
+                               
+                           
+                            
+                            </div>
+                            <h1 class="text-xl font-bold">People Partner</h1>
+                        </div>
+                        <button onclick="navigate('login')" class="btn btn-ghost text-sm">
+                            Sign In
+                        </button>
+                    </nav>
+
+                    <!-- Hero Section -->
+                    <div class="px-4 md:px-6 py-12 md:py-24 max-w-6xl mx-auto">
+                        <div class="stagger-item text-center mb-16" style="animation-delay: 0.1s">
+                            <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+                                Franchise Management
+                                <span class="block bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                                    Made Simple
+                                </span>
+                            </h1>
+                            <p class="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto mb-8">
+                                Streamline communication between owners, franchise partners, and employees with our intuitive platform.
+                            </p>
+                        </div>
+
+                        <!-- Role Selection Cards -->
+                        <div class="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                            <!-- Owner Card -->
+                            <div class="stagger-item" style="animation-delay: 0.2s">
+                                <div class="card p-6 cursor-pointer group hover:border-amber-500/50" onclick="selectRole('owner')">
+                                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                                            <path d="M2 17l10 5 10-5"/>
+                                            <path d="M2 12l10 5 10-5"/>
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-lg font-bold mb-2">Owner Portal</h3>
+                                    <p class="text-sm text-slate-400 mb-4">Full system access, manage all franchises and view analytics.</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="role-badge" style="background: #f59e0b; color: #1a1a1a">Owner</span>
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-500 group-hover:text-amber-500 transition-colors">
+                                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Franchise Card -->
+                            <div class="stagger-item" style="animation-delay: 0.3s">
+                                <div class="card p-6 cursor-pointer group hover:border-emerald-500/50" onclick="selectRole('franchise')">
+                                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                            <polyline points="9,22 9,12 15,12 15,22"/>
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-lg font-bold mb-2">Franchise Partner</h3>
+                                    <p class="text-sm text-slate-400 mb-4">Manage your team, communicate with owner and employees.</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="role-badge" style="background: #10b981">Franchise</span>
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-500 group-hover:text-emerald-500 transition-colors">
+                                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Employee Card -->
+                            <div class="stagger-item" style="animation-delay: 0.4s">
+                                <div class="card p-6 cursor-pointer group hover:border-violet-500/50" onclick="selectRole('employee')">
+                                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                            <circle cx="12" cy="7" r="4"/>
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-lg font-bold mb-2">Employee Portal</h3>
+                                    <p class="text-sm text-slate-400 mb-4">View tasks, communicate with your franchise manager.</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="role-badge" style="background: #8b5cf6">Employee</span>
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-500 group-hover:text-violet-500 transition-colors">
+                                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Demo Credentials -->
+                        <div class="mt-16 text-center stagger-item" style="animation-delay: 0.5s">
+                            <p class="text-slate-500 text-sm mb-4">Demo Credentials</p>
+                            <div class="flex flex-wrap justify-center gap-4 text-xs">
+                                <span class="px-3 py-2 rounded-lg bg-slate-800/50">Owner: owner@peoplepartner.com / owner123</span>
+                                <span class="px-3 py-2 rounded-lg bg-slate-800/50">Franchise: franchise@peoplepartner.com / franchise123</span>
+                                <span class="px-3 py-2 rounded-lg bg-slate-800/50">Employee: employee@peoplepartner.com / employee123</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // LOGIN PAGE
+        // ============================================
+        function renderLogin() {
+            const selectedRole = APP_STATE.selectedRole || 'owner';
+            const roleColors = {
+                owner: { primary: '#f59e0b', gradient: 'from-amber-500 to-orange-500' },
+                franchise: { primary: '#10b981', gradient: 'from-emerald-500 to-teal-500' },
+                employee: { primary: '#8b5cf6', gradient: 'from-violet-500 to-purple-500' }
+            };
+
+            return `
+                <div class="page min-h-screen flex items-center justify-center p-4">
+                    <div class="w-full max-w-md">
+                        <!-- Back Button -->
+                        <button onclick="navigate('landing')" class="flex items-center gap-2 text-slate-400 hover:text-white mb-8 transition-colors">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M19 12H5M12 19l-7-7 7-7"/>
+                            </svg>
+                            Back to role selection
+                        </button>
+
+                        <!-- Login Card -->
+                        <div class="card p-8">
+                            <div class="text-center mb-8">
+                                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${roleColors[selectedRole].gradient} flex items-center justify-center mx-auto mb-4">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="12" cy="7" r="4"/>
+                                    </svg>
+                                </div>
+                                <h2 class="text-2xl font-bold mb-2">${selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1)} Login</h2>
+                                <p class="text-slate-400">Enter your credentials to continue</p>
+                            </div>
+
+                            <form id="loginForm" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm text-slate-400 mb-2">Email</label>
+                                    <input type="email" id="loginEmail" class="input" placeholder="Enter your email" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-slate-400 mb-2">Password</label>
+                                    <input type="password" id="loginPassword" class="input" placeholder="Enter your password" required>
+                                </div>
+                                <div id="loginError" class="text-red-400 text-sm hidden"></div>
+                                <button type="submit" class="btn w-full py-4 text-lg btn-${selectedRole}" style="background: linear-gradient(135deg, ${roleColors[selectedRole].primary}, ${selectedRole === 'owner' ? '#d97706' : selectedRole === 'franchise' ? '#059669' : '#7c3aed'})">
+                                    Sign In
+                                </button>
+                            </form>
+
+                            <!-- Quick Fill -->
+                            <div class="mt-6 pt-6 border-t border-slate-700/50">
+                                <p class="text-xs text-slate-500 text-center mb-3">Quick fill demo credentials</p>
+                                <button onclick="fillDemoCredentials('${selectedRole}')" class="btn btn-ghost w-full text-sm">
+                                    Fill Demo Credentials
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // DASHBOARD
+        // ============================================
+        function renderDashboard() {
+            const user = APP_STATE.currentUser;
+            const roleClass = getRoleClass(user.role);
+
+            return `
+                <div class="page ${roleClass}">
+                    <!-- Dashboard Header -->
+                    <header class="border-b border-slate-700/50 bg-slate-900/50 backdrop-blur-lg sticky top-0 z-50">
+                        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold" style="background: ${getRoleColor(user.role)}; color: ${user.role === 'owner' ? '#1a1a1a' : '#fff'}">
+                                    ${user.avatar}
+                                </div>
+                                <div>
+                                    <h1 class="font-bold">${user.name}</h1>
+                                    <span class="text-xs text-slate-400 capitalize">${user.role} Portal</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button onclick="showNotifications()" class="relative p-2 rounded-lg hover:bg-slate-700/50 transition-colors">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                                    </svg>
+                                    ${APP_STATE.stats && APP_STATE.stats.unreadMessages > 0 ? `
+                                        <span class="notification-dot"></span>
+                                    ` : ''}
+                                </button>
+                                <button onclick="logout()" class="btn btn-ghost text-sm">Sign Out</button>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- Dashboard Content -->
+                    <main class="max-w-7xl mx-auto px-4 py-8">
+                        <!-- Welcome Section -->
+                        <div class="mb-8 stagger-item" style="animation-delay: 0.1s">
+                            <h2 class="text-3xl md:text-4xl font-bold mb-2">Welcome back, ${user.name.split(' ')[0]}</h2>
+                            <p class="text-slate-400">Here's what's happening with your team today.</p>
+                        </div>
+
+                        <!-- Stats Grid -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                            <div class="card stat-card p-5 stagger-item" style="animation-delay: 0.15s">
+                                <div class="text-slate-400 text-sm mb-1">Total Messages</div>
+                                <div class="text-3xl font-bold">${APP_STATE.stats?.totalMessages || 0}</div>
+                            </div>
+                            <div class="card stat-card p-5 stagger-item" style="animation-delay: 0.2s">
+                                <div class="text-slate-400 text-sm mb-1">Unread</div>
+                                <div class="text-3xl font-bold" style="color: ${getRoleColor(user.role)}">${APP_STATE.stats?.unreadMessages || 0}</div>
+                            </div>
+                            <div class="card stat-card p-5 stagger-item" style="animation-delay: 0.25s">
+                                <div class="text-slate-400 text-sm mb-1">Avg Response</div>
+                                <div class="text-3xl font-bold">${APP_STATE.stats?.avgResponseTime || 0}h</div>
+                            </div>
+                            <div class="card stat-card p-5 stagger-item" style="animation-delay: 0.3s">
+                                <div class="text-slate-400 text-sm mb-1">${user.role === 'employee' ? 'My Manager' : 'Team Size'}</div>
+                                <div class="text-3xl font-bold">${user.role === 'employee' ? '1' : (APP_STATE.stats?.teamSize || 0)}</div>
+                            </div>
+                        </div>
+
+                        <!-- Main Grid -->
+                        <div class="grid lg:grid-cols-3 gap-6">
+                            <!-- Messages Column -->
+                            <div class="lg:col-span-2 space-y-4">
+                                <!-- Quick Actions -->
+                                <div class="card p-6 stagger-item" style="animation-delay: 0.35s">
+                                    <h3 class="text-lg font-bold mb-4">Quick Actions</h3>
+                                    <div class="flex flex-wrap gap-3">
+                                        <button onclick="openComposeMessage()" class="btn btn-${user.role}" style="background: ${getRoleColor(user.role)}; color: ${user.role === 'owner' ? '#1a1a1a' : '#fff'}">
+                                            <span class="flex items-center gap-2">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M12 5v14M5 12h14"/>
+                                                </svg>
+                                                New Message
+                                            </span>
+                                        </button>
+                                        <button onclick="showTeamModal()" class="btn btn-ghost">
+                                            <span class="flex items-center gap-2">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                                    <circle cx="9" cy="7" r="4"/>
+                                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                                </svg>
+                                                View Team
+                                            </span>
+                                        </button>
+                                        <button onclick="showProfileModal()" class="btn btn-ghost">
+                                            <span class="flex items-center gap-2">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <circle cx="12" cy="12" r="3"/>
+                                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                                                </svg>
+                                                Settings
+                                            </span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Messages Feed -->
+                                <div class="card p-6 stagger-item" style="animation-delay: 0.4s">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <h3 class="text-lg font-bold">Recent Messages</h3>
+                                        <button onclick="refreshMessages()" class="text-sm text-slate-400 hover:text-white transition-colors">
+                                            Refresh
+                                        </button>
+                                    </div>
+                                    <div id="messagesFeed" class="space-y-3 max-h-96 overflow-y-auto pr-2">
+                                        ${renderMessages()}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Side Panel -->
+                            <div class="space-y-4">
+                                <!-- Role Info Card -->
+                                <div class="card p-6 stagger-item" style="animation-delay: 0.45s">
+                                    <h3 class="text-lg font-bold mb-4">Your Permissions</h3>
+                                    <div class="space-y-3 text-sm">
+                                        ${getPermissionsHTML(user.role)}
+                                    </div>
+                                </div>
+
+                                <!-- Activity Chart Placeholder -->
+                                <div class="card p-6 stagger-item" style="animation-delay: 0.5s">
+                                    <h3 class="text-lg font-bold mb-4">Activity Overview</h3>
+                                    <div class="h-32 flex items-end justify-between gap-2">
+                                        ${[40, 65, 45, 80, 55, 70, 90].map((h, i) => `
+                                            <div class="flex-1 rounded-t-lg transition-all duration-500" 
+                                                 style="height: ${h}%; background: linear-gradient(to top, ${getRoleColor(user.role)}, transparent)"
+                                                 class="hover:opacity-80"></div>
+                                        `).join('')}
+                                    </div>
+                                    <div class="flex justify-between mt-2 text-xs text-slate-500">
+                                        <span>Mon</span>
+                                        <span>Tue</span>
+                                        <span>Wed</span>
+                                        <span>Thu</span>
+                                        <span>Fri</span>
+                                        <span>Sat</span>
+                                        <span>Sun</span>
+                                    </div>
+                                </div>
+
+                                <!-- Quick Contacts -->
+                                <div class="card p-6 stagger-item" style="animation-delay: 0.55s">
+                                    <h3 class="text-lg font-bold mb-4">Quick Contacts</h3>
+                                    <div id="quickContacts" class="space-y-3">
+                                        ${renderQuickContacts()}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            `;
+        }
+
+        function renderMessages() {
+            const user = APP_STATE.currentUser;
+            const messages = APP_STATE.messages || [];
+
+            if (messages.length === 0) {
+                return `
+                    <div class="text-center py-8 text-slate-400">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="mx-auto mb-3 opacity-50">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                        <p>No messages yet</p>
+                    </div>
+                `;
+            }
+
+            return messages.slice(0, 10).map(msg => {
+                const fromUser = getUserById(msg.from);
+                const isReceived = msg.to === user.id || msg.to === 'all-franchise';
+
+                return `
+                    <div class="message-bubble ${getRoleClass(fromUser?.role || 'owner')}" 
+                         style="border-left-color: ${getRoleColor(fromUser?.role || 'owner')}"
+                         onclick="viewMessage('${msg.id}')">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold"
+                                     style="background: ${getRoleColor(fromUser?.role || 'owner')}; color: ${fromUser?.role === 'owner' ? '#1a1a1a' : '#fff'}">
+                                    ${fromUser?.avatar || '??'}
+                                </div>
+                                <div>
+                                    <div class="font-medium text-sm">${fromUser?.name || 'Unknown'}</div>
+                                    <div class="text-xs text-slate-500">${msg.to === 'all-franchise' ? 'Broadcast' : (isReceived ? 'To You' : `To: ${getUserById(msg.to)?.name || 'All'}`)}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                ${!msg.read && isReceived ? '<div class="w-2 h-2 rounded-full bg-cyan-400"></div>' : ''}
+                                <span class="text-xs text-slate-500">${formatTime(msg.timestamp)}</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-300">${msg.content.length > 100 ? msg.content.substring(0, 100) + '...' : msg.content}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderQuickContacts() {
+            const user = APP_STATE.currentUser;
+            let contacts = [];
+
+            if (user.role === 'owner') {
+                contacts = APP_STATE.users.filter(u => u.role === 'franchise');
+            } else if (user.role === 'franchise') {
+                contacts = [
+                    APP_STATE.users.find(u => u.role === 'owner'),
+                    ...APP_STATE.users.filter(u => u.parentFranchise === user.id)
+                ].filter(Boolean);
+            } else {
+                contacts = [APP_STATE.users.find(u => u.id === user.parentFranchise)].filter(Boolean);
+            }
+
+            return contacts.slice(0, 4).map(contact => `
+                <div class="flex items-center justify-between p-3 rounded-lg hover:bg-slate-700/30 transition-colors cursor-pointer"
+                     onclick="openComposeMessage('${contact.id}')">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm"
+                             style="background: ${getRoleColor(contact.role)}; color: ${contact.role === 'owner' ? '#1a1a1a' : '#fff'}">
+                            ${contact.avatar}
+                        </div>
+                        <div>
+                            <div class="font-medium text-sm">${contact.name}</div>
+                            <div class="text-xs text-slate-500 capitalize">${contact.role}</div>
+                        </div>
+                    </div>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-500">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                </div>
+            `).join('');
+        }
+
+        function getPermissionsHTML(role) {
+            const permissions = {
+                owner: [
+                    { icon: '✓', text: 'Send messages to all Franchise Partners', enabled: true },
+                    { icon: '✓', text: 'View all analytics and reports', enabled: true },
+                    { icon: '✓', text: 'Manage Franchise accounts', enabled: true },
+                    { icon: '✓', text: 'Broadcast announcements', enabled: true }
+                ],
+                franchise: [
+                    { icon: '✓', text: 'Send messages to Owner', enabled: true },
+                    { icon: '✓', text: 'Manage your Employees', enabled: true },
+                    { icon: '✓', text: 'View team performance', enabled: true },
+                    { icon: '✗', text: 'Access other Franchise data', enabled: false }
+                ],
+                employee: [
+                    { icon: '✓', text: 'Send messages to your Manager', enabled: true },
+                    { icon: '✓', text: 'View assigned tasks', enabled: true },
+                    { icon: '✓', text: 'Update profile settings', enabled: true },
+                    { icon: '✗', text: 'Contact other Franchises', enabled: false }
+                ]
+            };
+
+            return permissions[role].map(p => `
+                <div class="flex items-center gap-3 ${p.enabled ? '' : 'text-slate-500'}">
+                    <div class="w-5 h-5 rounded flex items-center justify-center text-xs ${p.enabled ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-700 text-slate-500'}">
+                        ${p.icon}
+                    </div>
+                    <span>${p.text}</span>
+                </div>
+            `).join('');
+        }
+
+        // ============================================
+        // EVENT HANDLERS
+        // ============================================
+        function attachEventListeners() {
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', handleLogin);
+            }
+        }
+
+        function navigate(page) {
+            APP_STATE.currentPage = page;
+            render();
+        }
+
+        function selectRole(role) {
+            APP_STATE.selectedRole = role;
+            navigate('login');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+
+            // Show loading
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner mx-auto"></div>';
+
+            const result = await API.login(email, password);
+
+            if (result.success) {
+                APP_STATE.currentUser = result.user;
+                APP_STATE.stats = await API.getStats(result.user.id, result.user.role);
+                APP_STATE.messages = await API.getMessages(result.user.id, result.user.role);
+                render();
+            } else {
+                errorEl.textContent = result.error;
+                errorEl.classList.remove('hidden');
+                btn.disabled = false;
+                btn.textContent = 'Sign In';
+            }
+        }
+
+        function fillDemoCredentials(role) {
+            const credentials = {
+                owner: { email: 'owner@peoplepartner.com', password: 'owner123' },
+                franchise: { email: 'franchise@peoplepartner.com', password: 'franchise123' },
+                employee: { email: 'employee@peoplepartner.com', password: 'employee123' }
+            };
+            document.getElementById('loginEmail').value = credentials[role].email;
+            document.getElementById('loginPassword').value = credentials[role].password;
+        }
+
+        function logout() {
+            APP_STATE.currentUser = null;
+            APP_STATE.stats = null;
+            APP_STATE.messages = [];
+            navigate('landing');
+        }
+
+        async function refreshMessages() {
+            if (!APP_STATE.currentUser) return;
+            APP_STATE.messages = await API.getMessages(APP_STATE.currentUser.id, APP_STATE.currentUser.role);
+            document.getElementById('messagesFeed').innerHTML = renderMessages();
+            showToast('Messages refreshed');
+        }
+
+        function openComposeMessage(preselectedRecipient = null) {
+            const user = APP_STATE.currentUser;
+            let recipients = [];
+
+            if (user.role === 'owner') {
+                recipients = [
+                    { id: 'all-franchise', name: 'All Franchise Partners', role: 'broadcast' },
+                    ...APP_STATE.users.filter(u => u.role === 'franchise')
+                ];
+            } else if (user.role === 'franchise') {
+                recipients = [
+                    APP_STATE.users.find(u => u.role === 'owner'),
+                    ...APP_STATE.users.filter(u => u.parentFranchise === user.id)
+                ].filter(Boolean);
+            } else {
+                recipients = [APP_STATE.users.find(u => u.id === user.parentFranchise)].filter(Boolean);
+            }
+
+            const content = `
+                <div class="mb-6">
+                    <h3 class="text-xl font-bold mb-2">New Message</h3>
+                    <p class="text-slate-400 text-sm">Send a message to your team</p>
+                </div>
+                <form id="composeForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Recipient</label>
+                        <select id="messageRecipient" class="input" required>
+                            <option value="">Select recipient</option>
+                            ${recipients.map(r => `
+                                <option value="${r.id}" ${preselectedRecipient === r.id ? 'selected' : ''}>
+                                    ${r.name} ${r.role === 'broadcast' ? '(Broadcast)' : `(${r.role})`}
+                                </option>
+                            `).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2">Message</label>
+                        <textarea id="messageContent" class="input min-h-32 resize-none" placeholder="Type your message..." required></textarea>
+                    </div>
+                    <div class="flex gap-3 pt-2">
+                        <button type="button" onclick="closeModal()" class="btn btn-ghost flex-1">Cancel</button>
+                        <button type="submit" class="btn flex-1" style="background: ${getRoleColor(user.role)}; color: ${user.role === 'owner' ? '#1a1a1a' : '#fff'}">
+                            Send Message
+                        </button>
+                    </div>
+                </form>
+            `;
+
+            showModal(content);
+
+            document.getElementById('composeForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const recipient = document.getElementById('messageRecipient').value;
+                const content = document.getElementById('messageContent').value;
+
+                await API.sendMessage(user.id, recipient, content);
+                closeModal();
+                await refreshMessages();
+            });
+        }
+
+        async function viewMessage(messageId) {
+            const msg = APP_STATE.messages.find(m => m.id === messageId);
+            if (!msg) return;
+
+            const fromUser = getUserById(msg.from);
+            const toUser = msg.to === 'all-franchise' ? { name: 'All Franchise Partners' } : getUserById(msg.to);
+
+            // Mark as read
+            if (!msg.read && (msg.to === APP_STATE.currentUser.id || msg.to === 'all-franchise')) {
+                await API.markAsRead(messageId);
+                msg.read = true;
+                APP_STATE.stats.unreadMessages = Math.max(0, (APP_STATE.stats.unreadMessages || 1) - 1);
+            }
+
+            const content = `
+                <div class="mb-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-12 h-12 rounded-xl flex items-center justify-center font-bold"
+                             style="background: ${getRoleColor(fromUser?.role || 'owner')}; color: ${fromUser?.role === 'owner' ? '#1a1a1a' : '#fff'}">
+                            ${fromUser?.avatar || '??'}
+                        </div>
+                        <div>
+                            <div class="font-bold">${fromUser?.name || 'Unknown'}</div>
+                            <div class="text-sm text-slate-400">To: ${toUser?.name || 'Unknown'}</div>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-700/30 mb-4">
+                        <p class="text-slate-200">${msg.content}</p>
+                    </div>
+                    <div class="text-xs text-slate-500">${new Date(msg.timestamp).toLocaleString()}</div>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="closeModal()" class="btn btn-ghost flex-1">Close</button>
+                    <button onclick="closeModal(); openComposeMessage('${msg.from}')" class="btn flex-1" style="background: ${getRoleColor(APP_STATE.currentUser.role)}; color: ${APP_STATE.currentUser.role === 'owner' ? '#1a1a1a' : '#fff'}">
+                        Reply
+                    </button>
+                </div>
+            `;
+
+            showModal(content);
+        }
+
+        function showTeamModal() {
+            const user = APP_STATE.currentUser;
+            let team = [];
+
+            if (user.role === 'owner') {
+                team = APP_STATE.users.filter(u => u.role === 'franchise');
+            } else if (user.role === 'franchise') {
+                team = APP_STATE.users.filter(u => u.parentFranchise === user.id);
+            } else {
+                const manager = APP_STATE.users.find(u => u.id === user.parentFranchise);
+                team = manager ? [manager] : [];
+            }
+
+            const title = user.role === 'employee' ? 'My Manager' : 'My Team';
+
+            const content = `
+                <div class="mb-6">
+                    <h3 class="text-xl font-bold mb-2">${title}</h3>
+                    <p class="text-slate-400 text-sm">${team.length} ${team.length === 1 ? 'member' : 'members'}</p>
+                </div>
+                <div class="space-y-3 max-h-64 overflow-y-auto mb-6">
+                    ${team.map(member => `
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-slate-700/30 hover:bg-slate-700/50 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm"
+                                     style="background: ${getRoleColor(member.role)}; color: ${member.role === 'owner' ? '#1a1a1a' : '#fff'}">
+                                    ${member.avatar}
+                                </div>
+                                <div>
+                                    <div class="font-medium">${member.name}</div>
+                                    <div class="text-xs text-slate-500 capitalize">${member.role}</div>
+                                </div>
+                            </div>
+                            <button onclick="closeModal(); openComposeMessage('${member.id}')" 
+                                    class="p-2 rounded-lg hover:bg-slate-600/50 transition-colors">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+                <button onclick="closeModal()" class="btn btn-ghost w-full">Close</button>
+            `;
+
+            showModal(content);
+        }
+
+        function showProfileModal() {
+            const user = APP_STATE.currentUser;
+
+            const content = `
+                <div class="mb-6">
+                    <h3 class="text-xl font-bold mb-2">Profile Settings</h3>
+                    <p class="text-slate-400 text-sm">Manage your account</p>
+                </div>
+                <div class="space-y-4 mb-6">
+                    <div class="flex items-center gap-4 p-4 rounded-xl bg-slate-700/30">
+                        <div class="w-16 h-16 rounded-2xl flex items-center justify-center font-bold text-xl"
+                             style="background: ${getRoleColor(user.role)}; color: ${user.role === 'owner' ? '#1a1a1a' : '#fff'}">
+                            ${user.avatar}
+                        </div>
+                        <div>
+                            <div class="font-bold text-lg">${user.name}</div>
+                            <div class="text-sm text-slate-400">${user.email}</div>
+                            <span class="role-badge text-xs mt-2" style="background: ${getRoleColor(user.role)}; color: ${user.role === 'owner' ? '#1a1a1a' : '#fff'}">${user.role}</span>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-700/30">
+                        <div class="text-sm text-slate-400 mb-1">Account ID</div>
+                        <div class="font-mono text-sm">${user.id}</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-700/30">
+                        <div class="text-sm text-slate-400 mb-1">Member Since</div>
+                        <div class="font-medium">January 2024</div>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="btn btn-ghost w-full">Close</button>
+            `;
+
+            showModal(content);
+        }
+
+        function showNotifications() {
+            const unread = APP_STATE.messages.filter(m =>
+                !m.read && (m.to === APP_STATE.currentUser.id || m.to === 'all-franchise')
+            );
+
+            const content = `
+                <div class="mb-6">
+                    <h3 class="text-xl font-bold mb-2">Notifications</h3>
+                    <p class="text-slate-400 text-sm">${unread.length} unread ${unread.length === 1 ? 'message' : 'messages'}</p>
+                </div>
+                <div class="space-y-3 max-h-64 overflow-y-auto mb-6">
+                    ${unread.length === 0 ? `
+                        <div class="text-center py-8 text-slate-400">
+                            <p>No unread notifications</p>
+                        </div>
+                    ` : unread.map(msg => {
+                const from = getUserById(msg.from);
+                return `
+                            <div class="p-4 rounded-xl bg-slate-700/30 hover:bg-slate-700/50 transition-colors cursor-pointer"
+                                 onclick="closeModal(); viewMessage('${msg.id}')">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold"
+                                         style="background: ${getRoleColor(from?.role || 'owner')}; color: ${from?.role === 'owner' ? '#1a1a1a' : '#fff'}">
+                                        ${from?.avatar || '??'}
+                                    </div>
+                                    <div class="font-medium text-sm">${from?.name || 'Unknown'}</div>
+                                    <div class="text-xs text-slate-500 ml-auto">${formatTime(msg.timestamp)}</div>
+                                </div>
+                                <p class="text-sm text-slate-300">${msg.content.substring(0, 60)}${msg.content.length > 60 ? '...' : ''}</p>
+                            </div>
+                        `;
+            }).join('')}
+                </div>
+                <button onclick="closeModal()" class="btn btn-ghost w-full">Close</button>
+            `;
+
+            showModal(content);
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeMockData();
+
+            // Close modal on overlay click
+            document.getElementById('modal').addEventListener('click', (e) => {
+                if (e.target.id === 'modal') {
+                    closeModal();
+                }
+            });
+
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+
+            // Simulate real-time updates
+            setInterval(() => {
+                if (APP_STATE.currentUser) {
+                    // Simulate occasional new messages
+                    if (Math.random() > 0.95) {
+                        refreshMessages();
+                    }
+                }
+            }, 30000);
+
+            render();
+        });
+
+        // Make functions globally available
+        window.navigate = navigate;
+        window.selectRole = selectRole;
+        window.fillDemoCredentials = fillDemoCredentials;
+        window.logout = logout;
+        window.refreshMessages = refreshMessages;
+        window.openComposeMessage = openComposeMessage;
+        window.viewMessage = viewMessage;
+        window.showTeamModal = showTeamModal;
+        window.showProfileModal = showProfileModal;
+        window.showNotifications = showNotifications;
+        window.closeModal = closeModal;
+    </script>
+</body>
+
+</html>
