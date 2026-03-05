@@ -1,0 +1,29 @@
+1. HTML
+
+Standard HTML5 structure
+DOCTYPE, head, body elements
+Various HTML tags (div, nav, header, main, form, input, button, etc.)
+2. CSS
+
+Vanilla CSS - Plain CSS in <style> tags
+Custom CSS variables (:root)
+CSS animations (@keyframes)
+Responsive design with media queries
+Tailwind CSS (via CDN: https://cdn.tailwindcss.com)
+Google Fonts integration (Space Grotesk, DM Sans)
+3. JavaScript
+
+Vanilla JavaScript - Plain JS in <script> tags (no frameworks)
+ES6+ features used:
+Arrow functions
+Template literals
+const/let declarations
+Async/await
+Promises
+Spread operator
+Array methods (map, filter, find, etc.)
+External Libraries/CDN:
+
+Tailwind CSS (CDN)
+Google Fonts
+This is a single-page application (SPA) using vanilla JavaScript, custom CSS, and Tailwind CSS for styling.
